@@ -1,0 +1,32 @@
+version: '3.8'
+services:
+  # Your Spring Boot Application Service
+  app:
+    build: . # Build the image from the Dockerfile in the current directory
+    container_name: travelmanagement-app
+    ports:
+      - "8081:8081" # Map port 8081 on your machine to port 8081 in the container
+    depends_on:
+      - db # Wait for the database container to be ready before starting the app
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://db:3306/traveldb?createDatabaseIfNotExist=true
+      - SPRING_DATASOURCE_USERNAME=user
+      - SPRING_DATASOURCE_PASSWORD=password
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+
+  # MySQL Database Service
+  db:
+    image: mysql:8.0
+    container_name: travelmanagement-db
+    ports:
+      - "3306:3306" # Expose the MySQL port to your local machine (optional)
+    environment:
+      - MYSQL_DATABASE=traveldb
+      - MYSQL_USER=user
+      - MYSQL_PASSWORD=password
+      - MYSQL_ROOT_PASSWORD=rootpassword
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+volumes:
+  mysql-data:
